@@ -1,0 +1,22 @@
+#!/bin/bash
+# Mike J Hebblethwaite's file; Claude Opus 5.5 assisted, 1 Dec 2026.
+# perch-look-papa: Perch's look with Papa deciding what is in front (1 Dec 2026: words of windows
+# hidden behind others must not show through; the deciding is done in Papa, base ten). The edge tools fetch (perch-windows: the windows bottom first, with their frames;
+# perch-words: the apps' words); perch-stack.papa decides: lines behind a window in front are left out and counted, lines
+# part covered are said so. Same line shapes as perch-look.
+#   perch-look-papa [-d :2] [all]
+# Not yet (next steps): windows that give no words, read from their pixels (X / R lines); the pixel check of what is said.
+set -u
+here=$(cd "$(dirname "$0")" && pwd); PAPA="${PERCH_PAPA:-$(cd "$here/.." && pwd)/physics-math/runner/papa}"   # beside perch, never through $HOME
+disp=":2"; all=""
+while [ $# -gt 0 ]; do case "$1" in -d) disp="$2"; shift 2 ;; all) all=all; shift ;; *) echo "usage: perch-look-papa [-d :2] [all]"; exit 2 ;; esac; done
+run="${XDG_RUNTIME_DIR:-/tmp}/perch-look"; mkdir -p -m 700 "$run"
+facts=$(mktemp "$run/facts-XXXXXX"); out="$facts.out"          # Papa writes a NEW file: out does not exist yet
+trap 'rm -f "$facts" "$out"' EXIT
+{ "$here/perch-windows" -d "$disp"; DISPLAY="$disp" "$here/perch-words" $all; } > "$facts"
+if ! "$PAPA" "$here/perch-stack.papa" "$facts" "$out" > "$run/papa-said" 2>&1; then
+  echo "! Papa could not decide: $(head -c 300 "$run/papa-said")"; exit 1
+fi
+grep -v '^# ' "$out"
+grep -q '^!' "$facts" && grep '^!' "$facts"
+exit 0

@@ -1,0 +1,462 @@
+// Mike J Hebblethwaite's file; Claude Opus 5.5 assisted, 1 Dec 2026.
+// perch-stack: Perch's look decides what is IN FRONT, in Papa (1 Dec 2026). The rule: words of a window hidden behind
+// another must not show through as if they were on the screen.
+// The edge tools only fetch facts (perch-windows: the windows bottom first; perch-words: each app's words); this decides.
+//   runner/papa perch-stack.papa FACTS OUT       OUT: a new file (Papa never writes over a file)
+// FACTS, one a line: S w h | W x y w h|'title' (bottom first) | F x y w h|W-line (an app's window) | I x y w h|line (its words)
+// For each line of words: the windows stacked above its own window are walked. All four corners inside one of them:
+// BEHIND (not shown; counted). Some corners inside, or a window above with a corner inside the line: PART (shown, said).
+// None: SEEN (shown as it is). An app window is matched to its place in the stack by its title (the app's title is the
+// end of the window manager's) and its box (the window manager's box inside the app's). Not matched: shown, and said.
+// Not caught yet (the pixel check comes next): a window crossing a line with no corner of either inside the other.
+given 1 into fname
+given 2 into oname
+read facts from fname
+count fl
+walk letters of facts {
+  take all from fl
+  add step to fl
+}
+count one 1
+count startpoint
+// ---- reading a number from place rp: rn (base ten); rp left on the letter after it
+count rp
+count rn
+count rt
+count re
+switch rgo off
+switch rin off
+switch dig off
+make readnum {
+  take all from rn
+  switch rgo on
+  switch rin off
+  take all from re
+  add rp to re
+  add 12 to re
+  if re more than fl {
+    take all from re
+    add fl to re
+  }
+  walk from rp to re {
+    if rgo is on {
+      switch dig off
+      if letter step of facts is a digit {
+        switch dig on
+      }
+      if dig is on {
+        switch rin on
+        take all from rt
+        add rn to rt
+        walk 9 {
+          add rt to rn
+        }
+        add number of letter step of facts to rn
+        take 48 from rn
+      }
+      if dig is off {
+        if rin is on {
+          switch rgo off
+          take all from rp
+          add step to rp
+        }
+      }
+    }
+  }
+}
+// ---- a point inside the box bx by bx2 by2 (its last places)?
+count bx
+count by
+count bx2
+count by2
+make inbox px py res {
+  switch res on
+  if px less than bx {
+    switch res off
+  }
+  if px more than bx2 {
+    switch res off
+  }
+  if py less than by {
+    switch res off
+  }
+  if py more than by2 {
+    switch res off
+  }
+}
+// ---- a box's last places: x2 = x + w less 1 (the walk back one step, booked)
+make lastplace x w x2 {
+  take all from x2
+  add x to x2
+  add w to x2
+  take 1 from x2
+}
+// ---- the lines
+count ls 1
+count le
+count bar
+count wend
+count fx
+count fy
+count fw
+count fh
+count fx2
+count fy2
+count k
+count ftb
+count ix
+count iy
+count iw
+count ih
+count ix2
+count iy2
+count j
+count sl
+count wx
+count wy
+count ww
+count wh
+count wx2
+count wy2
+count wtb
+count wte
+count wle
+count n
+count p
+count ca
+count cb
+count sa
+count sb
+count nbehind
+count npart
+count nlost
+switch inw off
+switch ok off
+switch c1 off
+switch c2 off
+switch c3 off
+switch c4 off
+switch behind off
+switch part off
+switch matching off
+switch found off
+switch bad off
+text out "# perch-stack: Papa decides what is in front"
+add a line end to out
+// a line's bar (the | after the plain numbers)
+make findbar {
+  take all from bar
+  walk from ls to le {
+    if bar same as startpoint {
+      if letter step of facts same as "|" {
+        add step to bar
+      }
+    }
+  }
+}
+// the line's words after the bar, onto out, with what was said of them
+make putline {
+  take all from p
+  add bar to p
+  add 1 to p
+  if p more than le {
+    add "''" to out
+  }
+  if le more than bar {
+    add letters p to le of facts to out
+  }
+}
+// ---- walk the W lines (1 to wend); for each: its box and title, then match (F) or cover (I)
+make scanw {
+  take all from j
+  take all from sl
+  add 1 to sl
+  walk from one to wend {
+    if letter step of facts is a line end {
+      take all from wle
+      add step to wle
+      if letter sl of facts same as "W" {
+        add 1 to j
+        take all from rp
+        add sl to rp
+        add 1 to rp
+        do readnum
+        take all from wx
+        add rn to wx
+        do readnum
+        take all from wy
+        add rn to wy
+        do readnum
+        take all from ww
+        add rn to ww
+        do readnum
+        take all from wh
+        add rn to wh
+        do lastplace wx ww wx2
+        do lastplace wy wh wy2
+        if matching is on {
+          do matchone
+        }
+        if matching is off {
+          if j more than k {
+            do coverone
+          }
+        }
+      }
+      take all from sl
+      add step to sl
+      add 1 to sl
+    }
+  }
+}
+// ---- F: is this W (j) the app's window? its box inside the app's, and the app's title the end of its title
+make matchone {
+  take all from bx
+  add fx to bx
+  take all from by
+  add fy to by
+  take all from bx2
+  add fx2 to bx2
+  take all from by2
+  add fy2 to by2
+  switch bad off
+  do inbox wx wy ok
+  if ok is off {
+    switch bad on
+  }
+  do inbox wx2 wy2 ok
+  if ok is off {
+    switch bad on
+  }
+  if bad is off {
+    // the W title: from after its bar to the line end (wte: the letter before the line end)
+    take all from wtb
+    take all from rp
+    walk from sl to wle {
+      if wtb same as startpoint {
+        if letter step of facts same as "|" {
+          add step to wtb
+          add 1 to wtb
+        }
+      }
+    }
+    take all from wte
+    add wle to wte
+    take 1 from wte
+    // lengths: the app's title ftb..le against the W title wtb..wte; app longer: not this one
+    take all from sa
+    add wte to sa
+    add ftb to sa
+    add 1 to sa
+    take all from sb
+    add le to sb
+    add wtb to sb
+    if sa less than sb {
+      switch bad on
+    }
+  }
+  if bad is off {
+    // letter by letter from the app title's first letter after its quote, against the same place from the W title's end
+    take all from p
+    add wte to p
+    add ftb to p
+    add 1 to p
+    walk from one to le {
+      take 1 from p
+    }
+    take all from n
+    add ftb to n
+    add 1 to n
+    walk from n to le {
+      take all from ca
+      take all from cb
+      add number of letter step of facts to ca
+      add number of letter p of facts to cb
+      if ca same as cb {
+        add 1 to p
+      }
+      if ca less than cb {
+        switch bad on
+        add 1 to p
+      }
+      if ca more than cb {
+        switch bad on
+        add 1 to p
+      }
+    }
+  }
+  if bad is off {
+    take all from k
+    add j to k
+    switch found on
+  }
+}
+// ---- I: does W (j, above the line's own window) cover the line's corners, or reach inside it?
+make coverone {
+  take all from bx
+  add wx to bx
+  take all from by
+  add wy to by
+  take all from bx2
+  add wx2 to bx2
+  take all from by2
+  add wy2 to by2
+  do inbox ix iy c1
+  do inbox ix2 iy c2
+  do inbox ix iy2 c3
+  do inbox ix2 iy2 c4
+  switch ok on
+  if c1 is off {
+    switch ok off
+  }
+  if c2 is off {
+    switch ok off
+  }
+  if c3 is off {
+    switch ok off
+  }
+  if c4 is off {
+    switch ok off
+  }
+  if ok is on {
+    switch behind on
+  }
+  if c1 is on {
+    switch part on
+  }
+  if c2 is on {
+    switch part on
+  }
+  if c3 is on {
+    switch part on
+  }
+  if c4 is on {
+    switch part on
+  }
+  // a window above with a corner inside the line
+  take all from bx
+  add ix to bx
+  take all from by
+  add iy to by
+  take all from bx2
+  add ix2 to bx2
+  take all from by2
+  add iy2 to by2
+  do inbox wx wy c1
+  do inbox wx2 wy c2
+  do inbox wx wy2 c3
+  do inbox wx2 wy2 c4
+  if c1 is on {
+    switch part on
+  }
+  if c2 is on {
+    switch part on
+  }
+  if c3 is on {
+    switch part on
+  }
+  if c4 is on {
+    switch part on
+  }
+}
+// ---- the main walk: line by line
+walk letters of facts {
+  if letter step of facts is a line end {
+    take all from le
+    add step to le
+    take 1 from le
+    if letter ls of facts same as "W" {
+      take all from wend
+      add step to wend
+    }
+    if letter ls of facts same as "F" {
+      take all from rp
+      add ls to rp
+      add 1 to rp
+      do readnum
+      take all from fx
+      add rn to fx
+      do readnum
+      take all from fy
+      add rn to fy
+      do readnum
+      take all from fw
+      add rn to fw
+      do readnum
+      take all from fh
+      add rn to fh
+      do lastplace fx fw fx2
+      do lastplace fy fh fy2
+      do findbar
+      // the app's title: from its first quote after the bar
+      take all from ftb
+      walk from bar to le {
+        if ftb same as startpoint {
+          if letter step of facts same as "'" {
+            add step to ftb
+          }
+        }
+      }
+      take all from k
+      switch found off
+      switch matching on
+      if ftb more than startpoint {
+        if wend more than startpoint {
+          do scanw
+        }
+      }
+      switch matching off
+      do putline
+      if found is off {
+        add " (its place among the windows not known: its words shown as seen)" to out
+      }
+      add a line end to out
+    }
+    if letter ls of facts same as "I" {
+      take all from rp
+      add ls to rp
+      add 1 to rp
+      do readnum
+      take all from ix
+      add rn to ix
+      do readnum
+      take all from iy
+      add rn to iy
+      do readnum
+      take all from iw
+      add rn to iw
+      do readnum
+      take all from ih
+      add rn to ih
+      do lastplace ix iw ix2
+      do lastplace iy ih iy2
+      do findbar
+      switch behind off
+      switch part off
+      if k more than startpoint {
+        do scanw
+      }
+      if behind is on {
+        add 1 to nbehind
+      }
+      if behind is off {
+        do putline
+        if part is on {
+          add 1 to npart
+          add " (part covered by a window in front)" to out
+        }
+        add a line end to out
+      }
+    }
+    take all from ls
+    add step to ls
+    add 1 to ls
+  }
+}
+if nbehind more than startpoint {
+  add "! " to out
+  add nbehind to out
+  add " lines behind windows in front: not shown" to out
+  add a line end to out
+}
+write out to oname

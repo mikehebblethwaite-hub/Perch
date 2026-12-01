@@ -27,3 +27,6 @@ site/out/
 /perch.local.env
 libperch-text.so
 libperch-murmur.so
+perch-words
+perch-windows
+perch-look-ask
