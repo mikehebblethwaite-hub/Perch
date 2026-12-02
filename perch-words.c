@@ -180,6 +180,7 @@ int main(int argc, char **argv)
     AtspiAccessible *desk = atspi_get_desktop(0);
     int napps = desk ? atspi_accessible_get_child_count(desk, NULL) : -1;
     if (napps < 0) { puts("! no words: the accessibility bus does not answer"); return 0; }
+    if (napps == 0) { puts("! no words: no app on this display gives its words (they can only be read from the pixels)"); return 0; }
     for (int i = 0; i < napps; i++) {
         AtspiAccessible *app = atspi_accessible_get_child_at_index(desk, i, NULL);
         if (!app) continue;

@@ -359,6 +359,37 @@ make coverone {
     switch part on
   }
 }
+// ---- an X or R line: its window j (into k), its box, and the windows above it walked
+count nthrough
+switch isx off
+switch isr off
+make readbox {
+  take all from rp
+  add ls to rp
+  add 1 to rp
+  do readnum
+  take all from k
+  add rn to k
+  do readnum
+  take all from ix
+  add rn to ix
+  do readnum
+  take all from iy
+  add rn to iy
+  do readnum
+  take all from iw
+  add rn to iw
+  do readnum
+  take all from ih
+  add rn to ih
+  do lastplace ix iw ix2
+  do lastplace iy ih iy2
+  switch behind off
+  switch part off
+  if wend more than startpoint {
+    do scanw
+  }
+}
 // ---- the main walk: line by line
 walk letters of facts {
   if letter step of facts is a line end {
@@ -448,10 +479,50 @@ walk letters of facts {
         add a line end to out
       }
     }
+    // X j ...: a window read from its pixels (no words given); R j ...: a line read from the pixels inside window j's box.
+    // The pixels show only what is in front, so a line inside a window stacked above j is THAT window's words seen
+    // through j's box: left out (counted). A line crossing the edge of a window above: kept, said.
+    switch isx off
+    switch isr off
+    if letter ls of facts same as "X" {
+      switch isx on
+    }
+    if letter ls of facts same as "R" {
+      switch isr on
+    }
+    if isx is on {
+      do readbox
+      do findbar
+      do putline
+      if behind is on {
+        add " (hidden behind windows in front)" to out
+      }
+      add a line end to out
+    }
+    if isr is on {
+      do readbox
+      do findbar
+      if behind is on {
+        add 1 to nthrough
+      }
+      if behind is off {
+        do putline
+        if part is on {
+          add " (crosses the edge of a window in front)" to out
+        }
+        add a line end to out
+      }
+    }
     take all from ls
     add step to ls
     add 1 to ls
   }
+}
+if nthrough more than startpoint {
+  add "! " to out
+  add nthrough to out
+  add " lines read in a window's box were a window in front, seen through it: left out" to out
+  add a line end to out
 }
 if nbehind more than startpoint {
   add "! " to out

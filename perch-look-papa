@@ -13,7 +13,10 @@ while [ $# -gt 0 ]; do case "$1" in -d) disp="$2"; shift 2 ;; all) all=all; shif
 run="${XDG_RUNTIME_DIR:-/tmp}/perch-look"; mkdir -p -m 700 "$run"
 facts=$(mktemp "$run/facts-XXXXXX"); out="$facts.out"          # Papa writes a NEW file: out does not exist yet
 trap 'rm -f "$facts" "$out"' EXIT
-{ "$here/perch-windows" -d "$disp"; DISPLAY="$disp" "$here/perch-words" $all; } > "$facts"
+wins=$("$here/perch-windows" -d "$disp")
+# the words the apps give; then every window read from the screen's pixels (PERCH_READ=off: not read)
+{ echo "$wins"; DISPLAY="$disp" "$here/perch-words" $all
+  [ "${PERCH_READ:-on}" = off ] || echo "$wins" | "$here/perch-pixels" -d "$disp"; } > "$facts"
 if ! "$PAPA" "$here/perch-stack.papa" "$facts" "$out" > "$run/papa-said" 2>&1; then
   echo "! Papa could not decide: $(head -c 300 "$run/papa-said")"; exit 1
 fi
