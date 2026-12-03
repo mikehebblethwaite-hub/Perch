@@ -131,9 +131,6 @@ PERCH_MODEL=gemma3:4b demo/perch-demo run
 ```
 It prints a short report (nothing personal) and the page to paste it into. Every report helps, slow machines too.
 
-**The Windows demo** needs a Windows 11 VM run by Perch: see `vm-win/perch-winvm` (it builds one hands-off from
-Microsoft's ISO), then `perch-winvm guest` to put the helper in, and `demo/perch-demo-win`.
-
 ## Use it with Claude Code (or any MCP app)
 
 Install Perch as a plugin (Claude Code 2.1.275 or later), then build it once in the plugin's folder (`make`) for the display and VM eyes:
@@ -158,7 +155,6 @@ finds the skill in `.claude/skills/perch`.
 - `perch-text.c` (`libperch-text.so`), `perch-run`: the words an app draws, caught at the drawing call
 - `perch-video`: a video player for bots (timed lines, not frames); `perch-sound`, `perch_sound.py`: sound as numbers; `perch_tag.py`: sounds by name (YAMNet)
 - `demo/`: the demos; `perch-report`: your result as a report
-- `vm-win/`: the Windows test VM
 - `site/`: the Perch website (`python3 site/build.py`), with the measured runs it shows in `site/data/`
 
 ## Help make it better

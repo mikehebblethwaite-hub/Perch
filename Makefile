@@ -49,7 +49,7 @@ install: $(PRODUCT_BIN)
 	install -s -m 755 $(PRODUCT_BIN) $(DESTDIR)$(PREFIX)/bin/
 	install -m 755 $(PRODUCT_SCRIPTS) $(DESTDIR)$(PREFIX)/bin/
 	install -m 755 perch-guest $(DESTDIR)$(PREFIX)/share/perch/guest/
-	install -m 644 perch-guest.ps1 vm-win/perch-guest-task.ps1 $(DESTDIR)$(PREFIX)/share/perch/guest/
+	install -m 644 perch-guest.ps1 $(DESTDIR)$(PREFIX)/share/perch/guest/
 	install -m 644 LICENSE LICENSE.md README.md $(DESTDIR)$(PREFIX)/share/perch/
 deb: $(PRODUCT_BIN)
 	rm -rf dist/pkg && mkdir -p dist/pkg/DEBIAN

@@ -4,7 +4,7 @@
 #   ./perch-report          shows the report and how to send it
 #   ./perch-report --send   sends it: straight to GitHub if the gh tool is signed in (gh auth login), otherwise it opens
 #                                your browser on the report form with everything filled in, and you press Submit
-# It reads the results the demos saved (tape/demo/result.json, tape/demo-win/result.json) and a few plain facts about the
+# It reads the result the demo saved (tape/demo/result.json) and a few plain facts about the
 # machine (processor, memory, system). Nothing personal: no names, no addresses, no file paths, no hostname. Read it before you send it.
 import json, os, platform, re, shutil, subprocess, sys, urllib.parse, webbrowser
 
@@ -74,16 +74,14 @@ def one(name, title):
     return "\n".join(out)
 
 
-parts = [x for x in (one("demo", "Web demo (Linux)"), one("demo-win", "Windows demo")) if x]
+parts = [x for x in (one("demo", "Web demo (Linux)"),) if x]
 if not parts:
-    sys.exit("No demo results yet. Run a demo first:\n  demo/perch-demo run        (the web demo)\n"
-             "  demo/perch-demo-win        (the Windows demo: needs the Windows VM running under Perch)")
+    sys.exit("No demo results yet. Run the demo first:\n  demo/perch-demo run        (the web demo)")
 report = "\n".join([
     "**Perch** " + version() + " (commit " + commit() + ")",
     "**Processor:** " + cpu(), "**Memory:** " + mem_gb(), "**System:** " + system(), "",
     *parts])
-demos = [n for n, t in (("demo", "The web demo (Linux)"), ("demo-win", "The Windows demo")) if os.path.exists(os.path.join(TAPE, n, "result.json"))]
-which = "Both" if len(demos) == 2 else ("The web demo (Linux)" if demos == ["demo"] else "The Windows demo")
+which = "The web demo (Linux)"
 title = "Test report: " + which.lower().replace("the ", "") + ", " + cpu()[:40]
 
 if "--send" in sys.argv:
